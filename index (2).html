@@ -1,0 +1,840 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e6b57">
+<title>امتحان — كيمياء</title>
+<style>
+:root{
+  --accent:#0e6b57; --accent-d:#0a5344; --accent-l:#e6f2ee;
+  --ink:#101820; --muted:#5b6b73; --line:#dde3e6;
+  --bg:#f4f6f7; --card:#fff; --ok:#0b7a44; --ok-l:#e7f5ee; --no:#b42318; --no-l:#fdecea;
+  --amber:#8a5a00; --amber-l:#fdf3e0;
+  --r:16px; --tap:56px;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;max-width:100%;overflow-x:hidden}
+body{
+  font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,"Helvetica Neue",Arial,sans-serif;
+  background:var(--bg); color:var(--ink); font-size:17px; line-height:1.7;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+button{font-family:inherit; font-size:inherit; cursor:pointer}
+.wrap{max-width:560px; margin:0 auto; padding:14px 14px 28px}
+
+/* ---------- app bar ---------- */
+.bar{
+  position:sticky; top:0; z-index:20; background:var(--accent); color:#fff;
+  padding:12px 14px; display:flex; align-items:center; gap:10px; justify-content:space-between;
+  box-shadow:0 2px 10px rgba(0,0,0,.12);
+}
+.bar .t{font-weight:700; font-size:18px}
+.bar .sub{font-size:13px; opacity:.9}
+.bar .timer{
+  font-weight:700; font-size:19px; background:rgba(255,255,255,.16);
+  padding:4px 12px; border-radius:999px; font-variant-numeric:tabular-nums; min-width:84px; text-align:center;
+}
+.bar .timer.warn{background:#b42318}
+
+/* ---------- home ---------- */
+.hero{background:var(--card); border-radius:var(--r); padding:18px; border:1px solid var(--line); margin-bottom:14px}
+.hero h1{margin:0 0 6px; font-size:24px; line-height:1.4}
+.hero p{margin:0; color:var(--muted); font-size:15px}
+.stats{display:flex; gap:10px; margin-top:14px; flex-wrap:wrap}
+.stat{flex:1; min-width:96px; background:var(--accent-l); border-radius:12px; padding:10px 12px; text-align:center}
+.stat b{display:block; font-size:22px; color:var(--accent-d); line-height:1.3}
+.stat span{font-size:13px; color:#3c514b}
+.exam{
+  min-width:0; background:var(--card); border:1px solid var(--line); border-radius:var(--r);
+  padding:16px; margin-bottom:12px; display:flex; flex-direction:column; gap:10px;
+}
+.exam h2{margin:0; font-size:19px}
+.meta{display:flex; gap:14px; color:var(--muted); font-size:14px; flex-wrap:wrap}
+.chip{background:var(--accent-l); color:var(--accent-d); border-radius:999px; padding:2px 10px; font-size:13px; font-weight:700}
+.chip.lock{background:#f1f3f4; color:#5b6b73}
+.chip.amber{background:var(--amber-l); color:var(--amber)}
+.btn{
+  min-height:var(--tap); border-radius:14px; border:0; background:var(--accent); color:#fff;
+  font-weight:700; font-size:18px; padding:0 20px; width:100%;
+}
+.btn:active{background:var(--accent-d)}
+.btn.ghost{background:#fff; color:var(--accent-d); border:2px solid var(--accent)}
+.btn.grey{background:#eceff1; color:#33414a}
+.btn:disabled{opacity:.45}
+.row{display:flex; gap:10px}
+.row>*{flex:1; min-width:0}
+.code-row{display:flex; gap:8px; min-width:0}
+.code-row input{
+  flex:1 1 0; min-width:0; width:100%; min-height:var(--tap); border-radius:14px; border:1.5px solid var(--line);
+  padding:0 14px; font-size:18px; font-family:inherit; text-align:center; letter-spacing:2px; background:#fff;
+}
+.code-row input:focus{outline:2px solid var(--accent); border-color:var(--accent)}
+
+/* ---------- exam ---------- */
+.qcard{background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:16px; margin-bottom:12px}
+.qnum{color:var(--accent-d); font-weight:700; font-size:14px; margin-bottom:6px}
+.qtext{font-size:19px; line-height:1.75; margin:0 0 14px; font-weight:600}
+.opt{
+  display:flex; align-items:center; gap:12px; width:100%; text-align:right;
+  background:#fff; border:1.6px solid var(--line); border-radius:14px;
+  padding:12px 14px; margin-bottom:10px; min-height:var(--tap); font-size:17px; color:var(--ink);
+}
+.opt .k{
+  width:30px; height:30px; flex:0 0 30px; border-radius:50%; background:#eef1f2; color:#41525a;
+  display:flex; align-items:center; justify-content:center; font-weight:700; font-size:15px;
+}
+.opt.sel{border-color:var(--accent); background:var(--accent-l)}
+.opt.sel .k{background:var(--accent); color:#fff}
+.dots{display:flex; flex-wrap:wrap; gap:8px; margin:4px 0 12px}
+.dot{
+  width:40px; height:40px; border-radius:10px; border:1.4px solid var(--line); background:#fff;
+  font-weight:700; color:#5b6b73; font-size:15px;
+}
+.dot.done{background:var(--accent-l); border-color:var(--accent); color:var(--accent-d)}
+.dot.cur{outline:2px solid var(--accent-d); outline-offset:1px}
+.spacer{height:8px}
+
+/* ---------- result ---------- */
+.score{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--r);
+  padding:22px; text-align:center; margin-bottom:14px;
+}
+.score .big{font-size:52px; font-weight:700; line-height:1.1; color:var(--accent-d); font-variant-numeric:tabular-nums}
+.score .of{color:var(--muted); font-size:16px}
+.score .pct{display:inline-block; margin-top:6px; background:var(--accent-l); color:var(--accent-d); border-radius:999px; padding:4px 14px; font-weight:700}
+.verdict{font-size:18px; font-weight:700; margin-top:10px}
+.topics{background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:14px; margin-bottom:12px}
+.topic{display:flex; align-items:center; gap:10px; margin-bottom:10px; font-size:15px}
+.topic:last-child{margin-bottom:0}
+.topic .nm{flex:0 0 42%; color:#33414a}
+.topic .track{display:block; flex:1; height:12px; background:#eceff1; border-radius:999px; overflow:hidden}
+.topic .fill{display:block; height:100%; background:var(--accent); border-radius:999px}
+.topic .fill.low{background:var(--no)}
+.topic .sc{flex:0 0 52px; text-align:left; color:var(--muted); font-variant-numeric:tabular-nums; font-size:14px}
+.rev{background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:14px; margin-bottom:12px}
+.rev .qn{font-size:13px; color:var(--muted); font-weight:700}
+.rev .q{font-weight:700; margin:4px 0 10px; font-size:17px}
+.ans{font-size:16px; padding:8px 12px; border-radius:10px; margin-bottom:8px}
+.ans.bad{background:var(--no-l); color:#7a1a12}
+.ans.good{background:var(--ok-l); color:#08512e}
+.why{font-size:15.5px; color:#33414a; background:#f7f8f9; border-right:4px solid var(--accent); padding:8px 12px; border-radius:8px}
+.note{font-size:13.5px; color:var(--muted); text-align:center; margin:16px 0 0}
+.card{background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:16px; margin-bottom:14px}
+label.lbl{display:block; font-size:14px; color:var(--muted); margin-bottom:6px}
+input.name{width:100%; max-width:100%; display:block; min-height:var(--tap); border-radius:14px; border:1.5px solid var(--line); padding:0 14px; font-size:18px; font-family:inherit; background:#fff}
+input.name:focus{outline:2px solid var(--accent); border-color:var(--accent)}
+.banner{background:var(--amber-l); border:1px solid #e8d3a8; color:#5c3d00; border-radius:var(--r); padding:14px; margin-bottom:14px; font-size:15.5px}
+.banner b{display:block; margin-bottom:4px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* =====================================================================
+   امتحان — تطبيق امتحانات كيمياء في ملف واحد
+   - شاشة بداية: الامتحانات + سلسلة الأيام + XP + بنك الأخطاء
+   - امتحان بوقت وتصحيح فوري وتفسير
+   - نتيجة + تحليل لكل موضوع + مراجعة الأخطاء
+   - كارت نتيجة للطالب + تقرير لولي الأمر + تحدي صاحبك
+   - كود فتح، ولينك مباشر لامتحان (?e=e2) يصلح لـ QR في المذكرة المطبوعة
+   كل حاجة جوه الملف. مفيش أي اتصال بسيرفر.
+   ===================================================================== */
+
+/* ===== بنك الأسئلة: بدّل المصفوفة دي بس، أو استورد JSON من الشاشة الرئيسية ===== */
+let EXAMS = [
+  {
+    id: "e1",
+    title: "الامتحان الأول — العناصر الانتقالية والخلايا",
+    free: true,
+    minutes: 60,
+    points: 60,
+    code: "",
+    questions: [
+      { t: "العناصر الانتقالية", q: "عدد تأكسد الكروم في ثاني كرومات البوتاسيوم K₂Cr₂O₇ يساوي:", opts: ["+6", "+7", "+3", "+2"], a: 0,
+        why: "المجموع = صفر: 2(+1) + 2x + 7(−2) = 0، ومنها 2x = 12، أي x = +6." },
+      { t: "العناصر الانتقالية", q: "التوزيع الإلكتروني الصحيح لذرة النحاس ₂₉Cu هو:", opts: ["[Ar] 3d¹⁰ 4s¹", "[Ar] 3d⁹ 4s²", "[Ar] 3d¹⁰ 4s²", "[Ar] 3d⁸ 4s²"], a: 0,
+        why: "المستوى d الممتلئ والمستوى s النصف ممتلئ أكثر استقرارًا، فتُنقل الإلكترون من 4s إلى 3d." },
+      { t: "الجدول الدوري", q: "أي العناصر الآتية له أعلى سالبية كهربية؟", opts: ["الفلور F", "الكلور Cl", "الأكسجين O", "النيتروجين N"], a: 0,
+        why: "الفلور أعلى عنصر في السالبية الكهربية (4.0) لأنه أصغر الذرات وأكثرها جذبًا للإلكترونات." },
+      { t: "الجدول الدوري", q: "نصف القطر الذري يزداد:", opts: ["من أعلى إلى أسفل في المجموعة", "من اليسار إلى اليمين في الدورة", "بزيادة العدد الذري داخل الدورة", "بنقص عدد مستويات الطاقة"], a: 0,
+        why: "بزيادة عدد مستويات الطاقة لأسفل المجموعة يزداد نصف القطر رغم زيادة العدد الذري." },
+      { t: "الخلايا الجلفانية", q: "في الخلية الجلفانية Zn / Cu يعمل قطب الزنك:", opts: ["أنود ويتأكسد", "كاثود ويختزل", "أنود ويختزل", "كاثود ويتأكسد"], a: 0,
+        why: "الزنك أكثر نشاطًا، فيفقد إلكترونات (يتأكسد) عند الأنود، والنحاس يكتسبها عند الكاثود." },
+      { t: "الخلايا الجلفانية", q: "في خلية Zn / Cu الجلفانية، القطب الذي تزداد كتلته أثناء عمل الخلية هو:", opts: ["النحاس", "الزنك", "القطبان معًا", "لا تزداد كتلة أي منهما"], a: 0,
+        why: "أيونات Cu²⁺ تكتسب إلكترونات وتترسب نحاسًا على قطب النحاس، فتزداد كتلته، بينما يذوب الزنك." },
+      { t: "الخلايا الجلفانية", q: "إذا كان E°(Zn²⁺/Zn) = −0.76 V و E°(Cu²⁺/Cu) = +0.34 V، فالقوة الدافعة الكهربية للخلية تساوي:", opts: ["1.10 V", "0.42 V", "−1.10 V", "1.42 V"], a: 0,
+        why: "E°cell = E°الكاثود − E°الأنود = 0.34 − (−0.76) = 1.10 فولت." },
+      { t: "الخلايا الجلفانية", q: "العامل المؤكسد في خلية Zn / Cu هو:", opts: ["أيونات Cu²⁺", "أيونات Zn²⁺", "فلز الزنك", "فلز النحاس"], a: 0,
+        why: "أيونات Cu²⁺ هي التي تكتسب الإلكترونات (تُختزل)، فهي العامل المؤكسد." },
+      { t: "التحليل الكهربائي", q: "أثناء التحليل الكهربائي لمحلول كبريتات النحاس بأقطاب من الجرافيت، المادة التي تترسب على الكاثود هي:", opts: ["النحاس", "الأكسجين", "الهيدروجين", "الكبريت"], a: 0,
+        why: "Cu²⁺ أسهل في الاختزال من H⁺، فيترسب نحاس أحمر على الكاثود، ويتصاعد أكسجين عند الأنود." },
+      { t: "الأغوال", q: "الصيغة العامة للأغوال هي:", opts: ["R–OH", "R–COOH", "R–CHO", "R–O–R"], a: 0,
+        why: "الغول يحوي زمرة الهيدروكسيل –OH مرتبطة بذرة كربون أليفاتية، وصيغته العامة R–OH." },
+      { t: "الأغوال", q: "المركب ٢-بروبانول يُصنَّف بأنه غول:", opts: ["ثانوي", "أولي", "ثالثي", "عطري"], a: 0,
+        why: "ذرة الكربون الحاملة للزمرة –OH مرتبطة بذرتي كربون، فهو ثانوي." },
+      { t: "الأغوال", q: "الإيثانول يُحصل عليه في الصناعة أساسًا عن طريق:", opts: ["تخمّر السكريات", "أكسدة الإيثانال", "هدرجة الأسيتون", "تفاعل الميثان مع الماء"], a: 0,
+        why: "تخمّر السكريات (قصب السكر أو الشوندر السكري) بفعل الإنزيمات يعطي إيثانول وثاني أكسيد الكربون." },
+      { t: "الأغوال", q: "أكسدة الإيثانول على مراحل تعطي:", opts: ["إيثانال ثم حمض إيثانويك", "إيثانال ثم إيثان", "أسيتون ثم حمض", "ميثانال ثم حمض ميثانويك"], a: 0,
+        why: "الغول الأولي يتأكسد إلى ألدهيد، ثم إلى حمض كربوكسيلي، فالمرحلتان إيثانال ثم حمض إيثانويك." },
+      { t: "العناصر الانتقالية", q: "عدد تأكسد المنجنيز في برمنجنات البوتاسيوم KMnO₄ يساوي:", opts: ["+7", "+6", "+4", "+2"], a: 0,
+        why: "1(+1) + x + 4(−2) = 0، ومنها x = +7." },
+      { t: "العناصر الانتقالية", q: "عدد تأكسد الحديد في Fe₂(SO₄)₃ يساوي:", opts: ["+3", "+2", "+6", "−3"], a: 0,
+        why: "شحنة أيون الكبريتات −2، ومجموعها −6، فيكون الحديد 2x = +6، أي x = +3." },
+      { t: "العناصر الانتقالية", q: "من خواص العناصر الانتقالية أنها:", opts: ["تحتوي المستوى d غير ممتلئ في الذرة أو في أحد أيوناتها", "تحتوي المستوى f ممتلئًا دائمًا", "كلها عناصر غازية", "لا تعطي ألوانًا في محاليلها"], a: 0,
+        why: "تعريف العنصر الانتقالي: المستوى d غير ممتلئ في الذرة أو في أحد أيوناتها، ومنها تأتي الألوان والمغناطيسية." },
+      { t: "التحليل الكهربائي", q: "الخلية الإلكتروليتية تحوّل:", opts: ["الطاقة الكهربية إلى طاقة كيميائية", "الطاقة الكيميائية إلى كهربية", "الطاقة الحرارية إلى كهربية", "الطاقة الكهربية إلى ضوئية"], a: 0,
+        why: "عكس الخلية الجلفانية: تيار خارجي يسبب تفاعلًا غير تلقائي، فتُختزن طاقة في نواتج التفاعل." },
+      { t: "التحليل الكهربائي", q: "في الخلية الإلكتروليتية يكون الأنود:", opts: ["موجب الشحنة وتحدث عنده أكسدة", "سالب الشحنة وتحدث عنده أكسدة", "موجب الشحنة وتحدث عنده اختزال", "سالب الشحنة وتحدت عنده اختزال"], a: 0,
+        why: "الأنود في الخلية الإلكتروليتية متصل بالقطب الموجب للبطارية، وتحدث عنده الأكسدة دائمًا." },
+      { t: "الروابط", q: "الرابطة في جزيء كلوريد الهيدروجين HCl هي:", opts: ["تساهمية قطبية", "تساهمية غير قطبية", "أيونية", "فلزية"], a: 0,
+        why: "الفرق في السالبية الكهربية بين H وCl كبير لكنه لا يكفي لانتقال إلكترون، فالرابطة تساهمية قطبية." },
+      { t: "الأغوال", q: "أي العبارات الآتية غير صحيحة عن الأغوال؟", opts: ["تتفكك في الماء وتعطي أيونات OH⁻", "زمرة الهيدروكسيل مرتبطة بكربون برابطة تساهمية", "الإيثانول يذوب في الماء", "لا تعطي صفة أساسية للمحلول"], a: 0,
+        why: "الأغوال لا تتفكك إلى أيونات، ولذلك لا تُعطي أيونات OH⁻ ولا صفة أساسية، بخلاف هيدروكسيدات الفلزات." }
+    ]
+  },
+  {
+    id: "e2",
+    title: "الامتحان الثاني — مراجعة شاملة",
+    free: false,
+    minutes: 60,
+    points: 60,
+    code: "2468",
+    questions: [
+      { t: "العناصر الانتقالية", q: "أي العناصر الآتية يُعدّ من العناصر الانتقالية؟", opts: ["الحديد Fe", "الكالسيوم Ca", "الألومنيوم Al", "الصوديوم Na"], a: 0,
+        why: "الحديد في السلسلة الانتقالية الأولى، مستواه 3d غير ممتلئ في الذرة وفي أيوناته." },
+      { t: "العناصر الانتقالية", q: "اللون الأزرق العميق لمحلول المركب [Cu(NH₃)₄]²⁺ سببه:", opts: ["انتقال إلكتروني بين مستويات d", "ذوبان النحاس في الماء", "وجود الأمونيا", "تكوين رابطة أيونية"], a: 0,
+        why: "الانتقالات الإلكترونية بين مستويات d المنفصلة بالمجال البلوري هي سبب ألوان معظم مركبات العناصر الانتقالية." },
+      { t: "الخلايا الجلفانية", q: "في الخلية الجلفانية تتحرك الإلكترونات في السلك الخارجي:", opts: ["من الأنود إلى الكاثود", "من الكاثود إلى الأنود", "في الاتجاهين معًا", "لا تتحرك إلكترونات"], a: 0,
+        why: "الأنود مصدر الإلكترونات، فتسير في السلك إلى الكاثود حيث يتم الاختزال." },
+      { t: "الخلايا الجلفانية", q: "وظيفة الجسر الملحي في الخلية الجلفانية:", opts: ["إكمال الدائرة والحفاظ على التعادل الكهربائي", "زيادة فرق الجهد", "منع مرور الأيونات", "تسريع ذوبان الأنود"], a: 0,
+        why: "ينقل الأيونات بين نصفَي الخلية فيحافظ على تعادل المحلولين ويكمل الدائرة." },
+      { t: "الأغوال", q: "نزع الماء من الإيثانول بوجود حمض الكبريتيك المركز يعطي:", opts: ["الإيثين", "الإيثان", "الإيثانال", "الأسيتون"], a: 0,
+        why: "نزع الماء (dehydration) من الإيثانول بحمض كبريتيك مركز وتسخين يعطي الإيثين." },
+      { t: "الأغوال", q: "الغول الذي يتأكسد إلى كيتون هو:", opts: ["غول ثانوي", "غول أولي", "غول ثالثي", "فينول"], a: 0,
+        why: "الغول الثانوي يتأكسد إلى كيتون، والأولي إلى ألدهيد ثم حمض، والثالثي لا يتأكسد بسهولة." },
+      { t: "الأغوال", q: "الميثانول شديد الخطورة لأنه:", opts: ["سام ويسبب العمى والوفاة بكميات صغيرة", "غير قابل للاحتراق", "لا يذوب في الماء", "لا يتفاعل مع الصوديوم"], a: 0,
+        why: "الميثانول سام جدًا، وتناوله أو استنشاق أبخرته يسبب العمى ثم الوفاة." },
+      { t: "العناصر الانتقالية", q: "عدد تأكسد الأكسجين في H₂O₂ يساوي:", opts: ["−1", "−2", "0", "+1"], a: 0,
+        why: "في فوق أكسيد الهيدروجين: 2(+1) + 2x = 0، ومنها x = −1، وهي حالة وسطية بين 0 و−2." },
+      { t: "التآكل", q: "أي الظروف الآتية تزيد من معدل تآكل الحديد؟", opts: ["الرطوبة وأملاح البحر", "الهواء الجاف", "الطلاء بالدهان", "الجلفنة بالزنك"], a: 0,
+        why: "الماء والأملاح تعمل كإلكتروليت يسرّع الخلية الجلفانية الدقيقة على سطح الحديد، فيزيد التآكل." },
+      { t: "التآكل", q: "يُستخدم الزنك في جلفنة الحديد لأنه:", opts: ["أكثر نشاطًا من الحديد فيتأكسد بدلًا منه", "أقل نشاطًا من الحديد", "أرخص من الحديد فقط", "يمنع الأكسجين كيميائيًا"], a: 0,
+        why: "الزنك أكثر نشاطًا، فيعمل أنودًا تضحية يتأكسد هو ويحمي الحديد حتى لو خُدش الطلاء." }
+    ]
+  }
+];
+
+/* ---------------- التخزين ---------------- */
+const K_UNLOCK = "exam_unlocked_v1";
+const K_NAME   = "exam_student_name";
+const K_MISS   = "exam_mistakes_v1";
+const K_XP     = "exam_xp_v1";
+const K_STREAK = "exam_streak_v1";
+const K_LAST   = "exam_lastday_v1";
+const K_BANK   = "exam_bank_v1";
+const K_DIAG   = "exam_diag_v1";
+
+function lsGet(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v === null ? d : v; } catch (e) { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+/* ---------------- الحالة ---------------- */
+const S = {
+  exam: null,
+  answers: {},
+  idx: 0,
+  remaining: 0,
+  timer: null,
+  student: lsGet(K_NAME, ""),
+  score: 0,
+  result: [],
+  isReview: false,
+  opponent: null,
+  justSubmitted: false
+};
+
+const app = document.getElementById("app");
+const $ = (s) => document.querySelector(s);
+
+function isOpen(ex) { return ex.free || lsGet(K_UNLOCK, []).indexOf(ex.id) >= 0; }
+function addUnlock(id) { const u = lsGet(K_UNLOCK, []); if (u.indexOf(id) < 0) { u.push(id); lsSet(K_UNLOCK, u); } }
+function totalPoints(ex) { return ex.points || 60; }
+function perQ(ex) { return totalPoints(ex) / ex.questions.length; }
+function mmss(sec) { const m = Math.floor(sec / 60), s = sec % 60; return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s; }
+
+function mistakes() { return lsGet(K_MISS, []); }
+function saveMistake(examId, qi, q) {
+  const m = mistakes();
+  if (!m.some((x) => x.exam === examId && x.qi === qi)) {
+    m.push(Object.assign({ exam: examId, qi: qi }, q));
+    lsSet(K_MISS, m);
+  }
+}
+function clearMistake(examId, qi) {
+  lsSet(K_MISS, mistakes().filter((x) => !(x.exam === examId && x.qi === qi)));
+}
+function mistakeQuestions() {
+  return mistakes().filter((m) => m && m.q && m.opts).map((m) => ({ exam: m.exam, qi: m.qi, q: m }));
+}
+
+/* ---------------- بناء امتحانات من البنك ---------------- */
+const TOPIC_WEIGHTS = [
+  ["العناصر الانتقالية", 6],
+  ["الخلايا الجلفانية", 5],
+  ["التحليل الكهربائي", 3],
+  ["الأغوال", 4],
+  ["الجدول الدوري", 1],
+  ["التآكل", 1]
+];
+
+function pool() {
+  const out = [];
+  EXAMS.forEach((ex) => ex.questions.forEach((q, i) => out.push({ q: q, exam: ex.id, qi: i })));
+  return out;
+}
+function shuffle(a) {
+  const r = a.slice();
+  for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = r[i]; r[i] = r[j]; r[j] = t; }
+  return r;
+}
+
+/* موك إكزام بتوزيع الوزارة: ٢٠ سؤال / ٦٠ درجة / ٩٠ دقيقة */
+function buildMock() {
+  const all = pool();
+  const picked = [], used = {};
+  TOPIC_WEIGHTS.forEach(([topic, n]) => {
+    const cand = shuffle(all.filter((x) => (x.q.t || "عام") === topic));
+    for (let i = 0; i < n && i < cand.length; i++) { picked.push(cand[i]); used[cand[i].exam + ":" + cand[i].qi] = 1; }
+  });
+  const rest = shuffle(all.filter((x) => !used[x.exam + ":" + x.qi]));
+  while (picked.length < 20 && rest.length) picked.push(rest.pop());
+  return {
+    id: "mock", kind: "mock", title: "موك إكزام — توزيع الوزارة",
+    minutes: 90, points: 60, questions: shuffle(picked).map((x) => x.q)
+  };
+}
+
+/* تشخيص أول مرة: سؤال من كل موضوع */
+function buildDiag() {
+  const all = pool();
+  const topics = [];
+  all.forEach((x) => { const t = x.q.t || "عام"; if (topics.indexOf(t) < 0) topics.push(t); });
+  const picked = [];
+  topics.slice(0, 10).forEach((t) => {
+    const cand = shuffle(all.filter((x) => (x.q.t || "عام") === t));
+    if (cand[0]) picked.push(cand[0].q);
+  });
+  return {
+    id: "diag", kind: "diag", title: "امتحان تشخيصي — أول مرة",
+    minutes: 15, points: 60, questions: picked
+  };
+}
+
+function startDynamic(ex) {
+  S.exam = ex; S.answers = {}; S.idx = 0; S.remaining = ex.minutes * 60;
+  S.isReview = (ex.kind === "review"); S.result = [];
+  screenExam(); runTimer();
+}
+
+function todayKey() {
+  const d = new Date();
+  return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+}
+function bumpStreak() {
+  const t = todayKey(), last = lsGet(K_LAST, "");
+  let st = lsGet(K_STREAK, 0);
+  if (last === t) return st;
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  const yKey = y.getFullYear() + "-" + (y.getMonth() + 1) + "-" + y.getDate();
+  st = last === yKey ? st + 1 : 1;
+  lsSet(K_STREAK, st); lsSet(K_LAST, t);
+  return st;
+}
+
+/* ---------------- التحقق من بنك مستورد ---------------- */
+function validateBank(data) {
+  if (!Array.isArray(data) || !data.length) return "لازم مصفوفة فيها امتحان واحد على الأقل";
+  for (let i = 0; i < data.length; i++) {
+    const ex = data[i];
+    if (!ex.id || !ex.title) return "امتحان رقم " + (i + 1) + " ناقص id أو title";
+    if (!Array.isArray(ex.questions) || !ex.questions.length) return "امتحان «" + ex.title + "» مفيش فيه أسئلة";
+    for (let j = 0; j < ex.questions.length; j++) {
+      const q = ex.questions[j];
+      if (!q.q) return "سؤال " + (j + 1) + " في «" + ex.title + "» ناقص نص السؤال";
+      if (!Array.isArray(q.opts) || q.opts.length < 2) return "سؤال " + (j + 1) + " في «" + ex.title + "» ناقص اختيارات";
+      if (typeof q.a !== "number" || q.a < 0 || q.a >= q.opts.length) return "سؤال " + (j + 1) + " في «" + ex.title + "» رقم الإجابة الصح غلط";
+    }
+  }
+  return "";
+}
+
+/* ---------------- شاشة البداية ---------------- */
+function screenHome() {
+  const st = lsGet(K_STREAK, 0), xp = lsGet(K_XP, 0), mq = mistakeQuestions().length;
+  const diag = lsGet(K_DIAG, null);
+
+  const vsBanner = S.opponent
+    ? `<div class="banner"><b>تحدي من صاحبك</b>صاحبك جاب ${S.opponent.score} من ${S.opponent.total} في «${S.opponent.title}». تقدر تكسبه؟</div>`
+    : "";
+
+  const cards = EXAMS.map((ex) => {
+    const open = isOpen(ex);
+    return `
+      <div class="exam">
+        <h2>${ex.title}</h2>
+        <div class="meta">
+          <span>${ex.questions.length} سؤال</span>
+          <span>${ex.minutes} دقيقة</span>
+          <span>${totalPoints(ex)} درجة</span>
+          ${open ? '<span class="chip">مفتوح</span>' : '<span class="chip lock">بكود</span>'}
+        </div>
+        ${open
+          ? `<button class="btn" data-start="${ex.id}">ابدأ الامتحان</button>`
+          : `<div class="code-row">
+               <input id="code-${ex.id}" inputmode="numeric" placeholder="كود الفتح" maxlength="12" autocomplete="off">
+               <button class="btn" style="flex:0 0 40%" data-unlock="${ex.id}">فتح</button>
+             </div>`}
+      </div>`;
+  }).join("");
+
+  app.innerHTML = `
+    <div class="bar"><div><div class="t">امتحان</div><div class="sub">كيمياء — اختيار من متعدد</div></div></div>
+    <div class="wrap">
+      ${vsBanner}
+      <div class="hero">
+        <h1>امتحانات كيمياء جاهزة</h1>
+        <p>٦٠ درجة لكل امتحان، بعداد وقت، وتصحيح فوري مع تفسير كل سؤال غلط.</p>
+        <div class="stats">
+          <div class="stat"><b>${st}</b><span>أيام متواصلة</span></div>
+          <div class="stat"><b>${xp}</b><span>XP</span></div>
+          <div class="stat"><b>${mq}</b><span>سؤال في بنك أخطائك</span></div>
+          ${diag ? `<div class="stat"><b>${diag.pct}%</b><span>نتيجة التشخيص</span></div>` : ""}
+        </div>
+      </div>
+
+      <div class="exam">
+        <h2>موك إكزام — توزيع الوزارة</h2>
+        <div class="meta"><span>٢٠ سؤال</span><span>٩٠ دقيقة</span><span>٦٠ درجة</span><span class="chip">محاكاة</span></div>
+        <button class="btn" data-mock="1">ابدأ الموك</button>
+      </div>
+
+      ${!diag ? `<div class="exam">
+        <h2>امتحان تشخيصي — أول مرة</h2>
+        <div class="meta"><span>سؤال من كل موضوع</span><span>١٥ دقيقة</span><span class="chip amber">ابدأ بيه</span></div>
+        <button class="btn ghost" data-diag="1">اعرف مستواك في ١٥ دقيقة</button>
+      </div>` : ""}
+
+      ${mq > 0 ? `<div class="exam">
+        <h2>مراجعة أخطائك</h2>
+        <div class="meta"><span>${mq} سؤال غلط قبل كده</span><span class="chip amber">الأهم</span></div>
+        <button class="btn" data-review="1">راجع أخطاءك دلوقتي</button>
+      </div>` : ""}
+
+      ${cards}
+
+      <div class="card">
+        <label class="lbl">اسم الطالب (يظهر في كارت النتيجة وتقرير ولي الأمر)</label>
+        <input class="name" id="stname" value="${S.student}" placeholder="اكتب اسمك">
+      </div>
+      <div class="card">
+        <label class="lbl">استبدال بنك الأسئلة بملف JSON (للمدرس)</label>
+        <input type="file" id="bankfile" accept=".json,application/json" class="name" style="padding:14px 12px;line-height:1.4">
+        <p class="note" style="text-align:right;margin:8px 0 0">الملف: مصفوفة امتحانات، كل امتحان فيه <code>id,title,minutes,points,free,code,questions</code>، وكل سؤال <code>t,q,opts,a,why</code>.</p>
+      </div>
+      <p class="note">يعمل بدون إنترنت — احتفظ بالصفحة على الموبايل.</p>
+    </div>`;
+
+  const nm = $("#stname");
+  if (nm) nm.addEventListener("input", (e) => { S.student = e.target.value.trim(); lsSet(K_NAME, S.student); });
+
+  const bf = $("#bankfile");
+  if (bf) bf.addEventListener("change", (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      try {
+        const data = JSON.parse(rd.result);
+        const bad = validateBank(data);
+        if (bad) { alert("الملف فيه مشكلة: " + bad); return; }
+        lsSet(K_BANK, data); EXAMS = data;
+        alert("تم استبدال البنك بـ " + data.length + " امتحان.");
+        screenHome();
+      } catch (err) { alert("الملف مش JSON صحيح."); }
+    };
+    rd.readAsText(f);
+  });
+}
+
+/* ---------------- تشغيل امتحان ---------------- */
+function startExam(id) {
+  const ex = EXAMS.find((x) => x.id === id);
+  if (!ex || !isOpen(ex)) return;
+  startDynamic(Object.assign({}, ex, { kind: "exam" }));
+}
+
+function startReview() {
+  const qs = mistakeQuestions();
+  if (!qs.length) return;
+  S.exam = {
+    id: "review",
+    title: "مراجعة أخطائك",
+    minutes: Math.max(10, Math.ceil(qs.length * 1.2)),
+    points: qs.length * 3,
+    questions: qs.map((x) => x.q),
+    refs: qs
+  };
+  S.answers = {}; S.idx = 0; S.remaining = S.exam.minutes * 60; S.isReview = true; S.result = [];
+  screenExam();
+  runTimer();
+}
+
+function runTimer() {
+  clearInterval(S.timer);
+  S.timer = setInterval(() => {
+    S.remaining--;
+    const t = $("#timer");
+    if (t) { t.textContent = mmss(S.remaining); if (S.remaining <= 300) t.classList.add("warn"); }
+    if (S.remaining <= 0) { clearInterval(S.timer); submitExam(true); }
+  }, 1000);
+}
+
+function screenExam() {
+  const ex = S.exam, q = ex.questions[S.idx];
+  const answered = Object.keys(S.answers).length;
+
+  const opts = q.opts.map((o, i) =>
+    `<button class="opt ${S.answers[S.idx] === i ? "sel" : ""}" data-opt="${i}">
+       <span class="k">${i + 1}</span><span>${o}</span>
+     </button>`).join("");
+
+  const dots = ex.questions.map((_, i) =>
+    `<button class="dot ${S.answers[i] !== undefined ? "done" : ""} ${i === S.idx ? "cur" : ""}" data-go="${i}">${i + 1}</button>`).join("");
+
+  app.innerHTML = `
+    <div class="bar">
+      <div><div class="t">سؤال ${S.idx + 1} من ${ex.questions.length}</div><div class="sub">تمت الإجابة: ${answered}</div></div>
+      <div class="timer" id="timer">${mmss(S.remaining)}</div>
+    </div>
+    <div class="wrap">
+      <div class="qcard">
+        <div class="qnum">السؤال ${S.idx + 1} — ${Math.round(perQ(ex) * 10) / 10} درجة</div>
+        <p class="qtext">${q.q}</p>
+        ${opts}
+      </div>
+      <div class="dots">${dots}</div>
+      <div class="row">
+        <button class="btn ghost" data-nav="-1" ${S.idx === 0 ? "disabled" : ""}>السابق</button>
+        ${S.idx < ex.questions.length - 1
+          ? `<button class="btn" data-nav="1">التالي</button>`
+          : `<button class="btn" data-submit="1">تسليم الامتحان</button>`}
+      </div>
+      <div class="spacer"></div>
+      <button class="btn grey" data-submit="1">تسليم الآن</button>
+    </div>`;
+}
+
+/* ---------------- التصحيح ---------------- */
+function submitExam(auto) {
+  clearInterval(S.timer);
+  const ex = S.exam;
+  let score = 0;
+  const rows = ex.questions.map((q, i) => {
+    const picked = S.answers[i];
+    const ok = picked === q.a;
+    if (ok) score += perQ(ex);
+    if (!ok) {
+      if (!S.isReview) saveMistake(ex.id, i, q);
+    } else if (S.isReview && ex.refs && ex.refs[i]) {
+      clearMistake(ex.refs[i].exam, ex.refs[i].qi);
+    }
+    return { i, q, picked, ok };
+  });
+  S.score = Math.round(score);
+  S.result = rows;
+  S.justSubmitted = !!auto;
+  bumpStreak();
+  lsSet(K_XP, lsGet(K_XP, 0) + Math.round(score));
+  screenResult(auto);
+}
+
+function verdict(pct) {
+  if (pct >= 90) return "ممتاز — جاهز للامتحان";
+  if (pct >= 75) return "جيد جدًا — راجع الأخطاء بس";
+  if (pct >= 60) return "مقبول — محتاج مراجعة الفصول الضعيفة";
+  return "محتاج إعادة المذاكرة قبل الامتحان";
+}
+
+function topicStats() {
+  const map = {};
+  S.result.forEach((r) => {
+    const t = r.q.t || "عام";
+    map[t] = map[t] || { right: 0, total: 0 };
+    map[t].total++;
+    if (r.ok) map[t].right++;
+  });
+  return Object.keys(map).map((k) => ({ name: k, right: map[k].right, total: map[k].total }));
+}
+
+/* ---------------- شاشة النتيجة ---------------- */
+function screenResult(auto) {
+  const ex = S.exam;
+  const total = totalPoints(ex);
+  const pct = Math.round((S.score / total) * 100);
+  const wrong = S.result.filter((r) => !r.ok);
+  const right = S.result.length - wrong.length;
+  const topics = topicStats();
+  const weak = topics.filter((t) => t.right / t.total < 0.7).map((t) => t.name);
+  const isDiag = ex.kind === "diag";
+  if (isDiag) lsSet(K_DIAG, { date: todayKey(), pct: pct, weak: weak });
+  const plan = isDiag
+    ? `<div class="card">
+         <div class="lbl" style="margin-bottom:8px">خطتك من التشخيص</div>
+         <p style="margin:0 0 10px;font-size:16px">${weak.length
+            ? "ابدأ بـ: <b>" + weak.join(" — ") + "</b>. ذاكر الدرس، بعدين راجع أخطاءك، وبعدها امتحان كامل."
+            : "مستواك متوازن في كل المواضيع. ابدأ بالموك إكزام لتتعوّد على الوقت."}</p>
+         <button class="btn ghost" data-home="1">تمام، ابدأ</button>
+       </div>` : "";
+
+  const topicRows = topics.map((t) => {
+    const p = Math.round((t.right / t.total) * 100);
+    return `<div class="topic">
+      <span class="nm">${t.name}</span>
+      <span class="track"><span class="fill ${p < 70 ? "low" : ""}" style="width:${p}%"></span></span>
+      <span class="sc">${t.right}/${t.total}</span>
+    </div>`;
+  }).join("");
+
+  const review = wrong.map((r) => `
+    <div class="rev">
+      <div class="qn">سؤال ${r.i + 1}${r.q.t ? " — " + r.q.t : ""}</div>
+      <div class="q">${r.q.q}</div>
+      <div class="ans bad">إجابتك: ${r.picked === undefined ? "لم تُجب" : r.q.opts[r.picked]}</div>
+      <div class="ans good">الصح: ${r.q.opts[r.q.a]}</div>
+      <div class="why">${r.q.why}</div>
+    </div>`).join("");
+
+  app.innerHTML = `
+    <div class="bar"><div><div class="t">النتيجة</div><div class="sub">${ex.title}</div></div></div>
+    <div class="wrap">
+      ${auto ? '<p class="note" style="margin:0 0 10px">انتهى الوقت — تم التسليم تلقائيًا.</p>' : ""}
+      <div class="score">
+        <div class="big">${S.score}</div>
+        <div class="of">من ${total} درجة</div>
+        <div class="pct">${pct}%</div>
+        <div class="verdict">${verdict(pct)}</div>
+        <div class="meta" style="justify-content:center;margin-top:10px">
+          <span>صح: ${right}</span><span>غلط: ${wrong.length}</span><span>من ${ex.questions.length}</span>
+        </div>
+      </div>
+
+      <div class="topics">
+        <div class="lbl" style="margin-bottom:10px">مستواك في كل موضوع</div>
+        ${topicRows}
+        ${weak.length ? `<div class="why" style="margin-top:12px">محتاج مراجعة: ${weak.join(" — ")}</div>` : ""}
+      </div>
+
+      ${plan}
+      <div class="row" style="margin-bottom:10px">
+        <button class="btn" data-share="1">كارت النتيجة</button>
+        <button class="btn ghost" data-parent="1">تقرير ولي الأمر</button>
+      </div>
+      <div class="row" style="margin-bottom:14px">
+        <button class="btn grey" data-vs="1">تحدى صاحبك</button>
+        <button class="btn grey" data-home="1">الرئيسية</button>
+      </div>
+
+      <h2 style="font-size:19px;margin:6px 0 10px">${wrong.length ? "مراجعة الأخطاء" : "كل الإجابات صحيحة"}</h2>
+      ${review || '<div class="card center">مافيش أخطاء — نتيجة كاملة.</div>'}
+      <p class="note">${wrong.length ? "الأسئلة الغلط اتخزنت في بنك أخطائك، وهتلاقيها في الرئيسية تراجعها لوحدها." : ""}</p>
+    </div>`;
+}
+
+/* ---------------- الكارت / تقرير ولي الأمر ---------------- */
+function buildCard(kind) {
+  const ex = S.exam, total = totalPoints(ex), W = 1080, H = 1350;
+  const pct = Math.round((S.score / total) * 100);
+  const wrong = S.result.filter((r) => !r.ok).length;
+  const topics = topicStats();
+  const weak = topics.filter((t) => t.right / t.total < 0.7);
+
+  const c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  const x = c.getContext("2d");
+  const F = '"Noto Naskh Arabic","Segoe UI",Tahoma,sans-serif';
+  x.direction = "rtl"; x.textAlign = "center";
+
+  x.fillStyle = "#fff"; x.fillRect(0, 0, W, H);
+  x.fillStyle = "#0e6b57"; x.fillRect(0, 0, W, 22);
+
+  x.fillStyle = "#0e6b57"; x.font = "700 42px " + F;
+  x.fillText(kind === "parent" ? "تقرير لولي الأمر" : "امتحان — كيمياء", W / 2, 120);
+
+  x.fillStyle = "#101820"; x.font = "700 44px " + F;
+  wrapText(x, ex.title, W / 2, 205, W - 170, 56);
+
+  x.fillStyle = "#5b6b73"; x.font = "400 40px " + F;
+  x.fillText(S.student || "طالب", W / 2, 380);
+
+  x.fillStyle = "#0e6b57"; x.font = "700 210px " + F;
+  x.fillText(String(S.score), W / 2, 640);
+  x.fillStyle = "#5b6b73"; x.font = "400 50px " + F;
+  x.fillText("من " + total + " درجة", W / 2, 725);
+
+  x.fillStyle = "#e6f2ee"; roundRect(x, W / 2 - 180, 775, 360, 104, 52); x.fill();
+  x.fillStyle = "#0a5344"; x.font = "700 56px " + F;
+  x.fillText(pct + "%", W / 2, 845);
+
+  x.fillStyle = "#101820"; x.font = "400 38px " + F;
+  x.fillText("صح " + (S.result.length - wrong) + "  •  غلط " + wrong, W / 2, 950);
+
+  if (kind === "parent") {
+    x.strokeStyle = "#dde3e6"; x.lineWidth = 2;
+    x.beginPath(); x.moveTo(140, 985); x.lineTo(W - 140, 985); x.stroke();
+    x.textAlign = "right"; x.fillStyle = "#5b6b73"; x.font = "400 30px " + F;
+    x.fillText("مستوى الطالب في كل موضوع", W - 150, 1015);
+    x.fillStyle = "#33414a"; x.font = "400 32px " + F;
+    const lines = topics.slice(0, 4).map((t) => t.name + "  —  " + t.right + " من " + t.total);
+    lines.forEach((l, i) => x.fillText(l, W - 150, 1065 + i * 45));
+    x.textAlign = "center";
+    if (weak.length) {
+      x.fillStyle = "#b42318"; x.font = "700 30px " + F;
+      x.fillText("محتاج مراجعة: " + weak.slice(0, 3).map((t) => t.name).join(" • "), W / 2, 1255);
+    }
+  } else {
+    const d = new Date();
+    x.fillStyle = "#5b6b73"; x.font = "400 34px " + F;
+    x.fillText(d.toLocaleDateString("ar-EG"), W / 2, 1010);
+    x.strokeStyle = "#dde3e6"; x.lineWidth = 2;
+    x.beginPath(); x.moveTo(120, 1070); x.lineTo(W - 120, 1070); x.stroke();
+    x.fillStyle = "#0e6b57"; x.font = "700 36px " + F;
+    x.fillText(verdict(pct), W / 2, 1140);
+  }
+
+  x.fillStyle = "#5b6b73"; x.font = "400 30px " + F;
+  x.fillText(kind === "parent" ? "[ اسم المدرس ]  —  [ رقم التواصل ]" : "امتحان — كيمياء", W / 2, 1315);
+  return c;
+}
+
+function roundRect(x, rx, ry, w, h, r) {
+  x.beginPath();
+  x.moveTo(rx + r, ry);
+  x.arcTo(rx + w, ry, rx + w, ry + h, r);
+  x.arcTo(rx + w, ry + h, rx, ry + h, r);
+  x.arcTo(rx, ry + h, rx, ry, r);
+  x.arcTo(rx, ry, rx + w, ry, r);
+  x.closePath();
+}
+
+function wrapText(x, text, cx, y, maxW, lh) {
+  const words = text.split(" ");
+  let line = "", lines = [];
+  words.forEach((w) => {
+    const t = line ? line + " " + w : w;
+    if (x.measureText(t).width > maxW) { lines.push(line); line = w; } else line = t;
+  });
+  if (line) lines.push(line);
+  lines.forEach((l, i) => x.fillText(l, cx, y + i * lh));
+}
+
+async function shareImage(kind) {
+  const c = buildCard(kind);
+  const name = (S.student || "طالب").replace(/\s+/g, "-");
+  const fname = (kind === "parent" ? "report-" : "natiga-") + name + ".png";
+  const blob = await new Promise((res) => c.toBlob(res, "image/png"));
+  const file = new File([blob], fname, { type: "image/png" });
+  const txt = kind === "parent"
+    ? "تقرير " + (S.student || "الطالب") + " في " + S.exam.title + ": " + S.score + " من " + totalPoints(S.exam)
+    : "نتيجتي في " + S.exam.title + ": " + S.score + " من " + totalPoints(S.exam);
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], text: txt, title: kind === "parent" ? "تقرير ولي الأمر" : "نتيجة الامتحان" }); return; } catch (e) {}
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = fname; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  alert("اتحفظ في الصور. تقدر تبعته من واتساب أو تليجرام.");
+}
+
+function shareVs() {
+  const base = location.origin && location.origin !== "null" ? location.href.split(/[?#]/)[0] : "";
+  const link = base + "?vs=" + S.exam.id + "&s=" + S.score + "&n=" + encodeURIComponent(S.student || "طالب");
+  const txt = "أنا جبت " + S.score + " من " + totalPoints(S.exam) + " في «" + S.exam.title + "». تقدر تكسبني؟\n" + link;
+  if (navigator.share) navigator.share({ text: txt, title: "تحدي" }).catch(() => {});
+  else { navigator.clipboard && navigator.clipboard.writeText(txt); alert("اللينك اتنسخ — ابعته لصاحبك."); }
+}
+
+/* ---------------- الأحداث ---------------- */
+app.addEventListener("click", (e) => {
+  const t = e.target.closest("button");
+  if (!t) return;
+
+  if (t.dataset.start) { startExam(t.dataset.start); return; }
+  if (t.dataset.review) { startReview(); return; }
+  if (t.dataset.mock) { startDynamic(buildMock()); return; }
+  if (t.dataset.diag) { startDynamic(buildDiag()); return; }
+
+  if (t.dataset.unlock) {
+    const id = t.dataset.unlock;
+    const ex = EXAMS.find((x) => x.id === id);
+    const val = ($("#code-" + id).value || "").trim();
+    if (val && val === ex.code) { addUnlock(id); screenHome(); }
+    else alert("الكود غير صحيح.");
+    return;
+  }
+  if (t.dataset.opt !== undefined) { S.answers[S.idx] = Number(t.dataset.opt); screenExam(); return; }
+  if (t.dataset.nav) {
+    S.idx += Number(t.dataset.nav);
+    S.idx = Math.max(0, Math.min(S.exam.questions.length - 1, S.idx));
+    screenExam(); return;
+  }
+  if (t.dataset.go !== undefined) { S.idx = Number(t.dataset.go); screenExam(); return; }
+  if (t.dataset.submit) {
+    const left = S.exam.questions.length - Object.keys(S.answers).length;
+    if (left > 0 && !confirm("فيه " + left + " سؤال بدون إجابة. تسلّم برضه؟")) return;
+    submitExam(false); return;
+  }
+  if (t.dataset.share) { shareImage("student"); return; }
+  if (t.dataset.parent) { shareImage("parent"); return; }
+  if (t.dataset.vs) { shareVs(); return; }
+  if (t.dataset.home) { clearInterval(S.timer); S.exam = null; screenHome(); return; }
+});
+
+/* ---------------- لينك مباشر (QR) + معاينة ---------------- */
+const SAVED_BANK = lsGet(K_BANK, null);
+if (Array.isArray(SAVED_BANK) && SAVED_BANK.length) EXAMS = SAVED_BANK;
+
+const P = new URLSearchParams(location.search);
+if (P.get("vs")) {
+  const ex = EXAMS.find((x) => x.id === P.get("vs"));
+  if (ex) S.opponent = { title: ex.title, score: P.get("s") || 0, total: totalPoints(ex), name: P.get("n") || "صاحبك" };
+}
+if (P.get("e")) {
+  const ex = EXAMS.find((x) => x.id === P.get("e"));
+  if (ex && isOpen(ex)) { startExam(ex.id); } else { screenHome(); }
+} else {
+  screenHome();
+}
+
+/* معاينة للمطوّر فقط */
+if (location.hash === "#diag") {
+  S.student = "محمد علي"; startDynamic(buildDiag());
+  const n = S.exam.questions.length;
+  S.answers = {}; for (let i = 0; i < n; i++) S.answers[i] = (i % 3 === 0 ? 1 : 0);
+  submitExam(false); clearInterval(S.timer);
+}
+if (location.hash === "#mock") { startDynamic(buildMock()); }
+if (location.hash === "#exam") { S.student = "طالب تجريبي"; startExam("e1"); }
+if (location.hash === "#result" || location.hash === "#parent") {
+  S.student = "محمد علي"; startExam("e1");
+  S.answers = { 0: 0, 1: 0, 2: 1, 3: 0, 4: 0, 5: 2, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0, 11: 0, 12: 0, 13: 0, 14: 1, 15: 0, 16: 0, 17: 0, 18: 0, 19: 0 };
+  submitExam(false); clearInterval(S.timer);
+  if (location.hash === "#parent") {
+    const cv = buildCard("parent"); cv.style.width = "100%"; cv.style.maxWidth = "420px";
+    app.innerHTML = ""; app.appendChild(cv);
+  }
+}
+</script>
+</body>
+</html>
